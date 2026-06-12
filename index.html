@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>weathercast — Weather App</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <!-- Weather Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css"/>
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-layer" id="bgLayer">
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="bg-orb orb3"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="logo">
+        <span class="logo-icon">🌤</span>
+        <span class="logo-text">weathercast</span>
+      </div>
+      <button class="btn-icon" id="geoBtn" title="Use my location">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+          <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" opacity="0"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search city or country…" autocomplete="off" />
+        <button class="search-btn" id="searchBtn">Go</button>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loader-wrap" id="loaderWrap">
+      <div class="loader-ring"></div>
+      <p>Fetching weather…</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-wrap hidden" id="errorWrap">
+      <div class="error-icon">⚠️</div>
+      <h3>City not found</h3>
+      <p>Check the spelling or try another location.</p>
+    </div>
+
+    <!-- Main Weather Card -->
+    <main class="weather-main hidden" id="weatherMain">
+
+      <!-- Hero Card -->
+      <div class="hero-card" id="heroCard">
+        <div class="hero-location">
+          <span class="location-pin">📍</span>
+          <span id="cityName">—</span>
+          <span id="countryCode" class="country-badge">—</span>
+        </div>
+        <div class="hero-date" id="heroDate">—</div>
+
+        <div class="hero-center">
+          <div class="weather-icon-wrap">
+            <div class="weather-icon-big" id="heroIcon">☀️</div>
+            <div class="icon-glow"></div>
+          </div>
+          <div class="hero-temp-wrap">
+            <span class="hero-temp" id="heroTemp">--</span>
+            <div class="temp-unit-toggle">
+              <button class="unit-btn active" id="btnC" onclick="switchUnit('C')">°C</button>
+              <span>/</span>
+              <button class="unit-btn" id="btnF" onclick="switchUnit('F')">°F</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-desc" id="heroDesc">—</div>
+        <div class="hero-feels">Feels like <span id="feelsLike">--</span></div>
+
+        <!-- Quick Stats Row -->
+        <div class="quick-stats">
+          <div class="stat-pill">
+            <span class="stat-icon">💧</span>
+            <div><div class="stat-val" id="humidity">--%</div><div class="stat-lbl">Humidity</div></div>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon">💨</span>
+            <div><div class="stat-val" id="windSpeed">-- km/h</div><div class="stat-lbl">Wind</div></div>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon">👁</span>
+            <div><div class="stat-val" id="visibility">-- km</div><div class="stat-lbl">Visibility</div></div>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon">🌡</span>
+            <div><div class="stat-val" id="pressure">-- hPa</div><div class="stat-lbl">Pressure</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Cards Row -->
+      <div class="detail-row">
+        <!-- Sunrise / Sunset -->
+        <div class="detail-card sun-card">
+          <div class="card-title">☀️ Sun</div>
+          <div class="sun-times">
+            <div class="sun-item">
+              <div class="sun-label">Sunrise</div>
+              <div class="sun-val" id="sunrise">--:--</div>
+            </div>
+            <div class="sun-arc">
+              <svg viewBox="0 0 100 55" width="100%" height="60">
+                <path d="M5 50 Q50 0 95 50" fill="none" stroke="rgba(255,200,50,0.3)" stroke-width="3"/>
+                <path d="M5 50 Q50 0 95 50" fill="none" stroke="#FFD166" stroke-width="3"
+                      stroke-dasharray="130" stroke-dashoffset="130" id="sunArcPath"
+                      style="transition:stroke-dashoffset 1.5s ease"/>
+                <circle cx="5" cy="50" r="4" fill="#FFD166" id="sunDot"/>
+              </svg>
+            </div>
+            <div class="sun-item text-right">
+              <div class="sun-label">Sunset</div>
+              <div class="sun-val" id="sunset">--:--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UV & Cloud -->
+        <div class="detail-card uv-card">
+          <div class="card-title">🌡 Conditions</div>
+          <div class="cond-grid">
+            <div class="cond-item">
+              <div class="cond-ring" id="uvRing">
+                <svg viewBox="0 0 36 36" width="64" height="64">
+                  <path class="ring-bg" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+                  <path class="ring-fill" id="uvArc" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" fill="none" stroke="#FFD166" stroke-width="3" stroke-dasharray="0 100"/>
+                </svg>
+                <span class="ring-val" id="uvIndex">-</span>
+              </div>
+              <div class="cond-lbl">UV Index</div>
+            </div>
+            <div class="cond-item">
+              <div class="cond-ring">
+                <svg viewBox="0 0 36 36" width="64" height="64">
+                  <path class="ring-bg" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+                  <path id="cloudArc" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" fill="none" stroke="#00D4FF" stroke-width="3" stroke-dasharray="0 100"/>
+                </svg>
+                <span class="ring-val" id="cloudCover">-</span>
+              </div>
+              <div class="cond-lbl">Cloud %</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hourly Forecast -->
+      <div class="section-card">
+        <div class="section-header">
+          <span>⏱ Hourly Forecast</span>
+          <span class="section-badge">Next 8h</span>
+        </div>
+        <div class="hourly-scroll" id="hourlyScroll">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- 5-Day Forecast -->
+      <div class="section-card">
+        <div class="section-header">
+          <span>📅 5-Day Forecast</span>
+        </div>
+        <div class="forecast-list" id="forecastList">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Air Quality / Extra Info -->
+      <div class="section-card extra-card">
+        <div class="section-header"><span>🌬 Wind Details</span></div>
+        <div class="wind-detail">
+          <div class="compass-wrap">
+            <div class="compass">
+              <div class="compass-label n">N</div>
+              <div class="compass-label s">S</div>
+              <div class="compass-label e">E</div>
+              <div class="compass-label w">W</div>
+              <div class="compass-needle" id="compassNeedle">
+                <div class="needle-top"></div>
+              </div>
+            </div>
+          </div>
+          <div class="wind-stats">
+            <div class="wind-stat"><span>Speed</span><strong id="windSpeedEx">-- km/h</strong></div>
+            <div class="wind-stat"><span>Gust</span><strong id="windGust">-- km/h</strong></div>
+            <div class="wind-stat"><span>Direction</span><strong id="windDir">--°</strong></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>Powered by OpenWeatherMap</span>
+      <span>·</span>
+      <span>weathercast v1.0</span>
+    </footer>
+
+  </div><!-- /.app-shell -->
+
+  <script src="script.js"></script>
+</body>
+</html>
